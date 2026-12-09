@@ -4,10 +4,15 @@ import { fileURLToPath } from 'node:url';
 import { camelCase, kebabCase, pascalCase, snakeCase, titleCase } from '@codama/nodes';
 import nunjucks, { ConfigureOptions as NunJucksOptions } from 'nunjucks';
 
+/** Escape any `*\/` sequence in a docblock line so it cannot close the comment early. */
+export function escapeDocblockLine(line: string): string {
+    return line.replace(/\*\//g, '*\\/');
+}
+
 export function jsDocblock(docs: string[]): string {
     if (docs.length <= 0) return '';
-    if (docs.length === 1) return `/** ${docs[0]} */\n`;
-    const lines = docs.map(doc => ` * ${doc}`);
+    if (docs.length === 1) return `/** ${escapeDocblockLine(docs[0])} */\n`;
+    const lines = docs.map(doc => ` * ${escapeDocblockLine(doc)}`);
     return `/**\n${lines.join('\n')}\n */\n`;
 }
 
@@ -22,5 +27,6 @@ export const render = (template: string, context?: object, options?: NunJucksOpt
     env.addFilter('kebabCase', kebabCase);
     env.addFilter('titleCase', titleCase);
     env.addFilter('jsDocblock', jsDocblock);
+    env.addFilter('escapeDocblockLine', escapeDocblockLine);
     return env.render(template, context);
 };
