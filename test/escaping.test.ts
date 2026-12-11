@@ -19,6 +19,7 @@ import {
     Node,
     numberTypeNode,
     numberValueNode,
+    optionTypeNode,
     pdaLinkNode,
     pdaNode,
     pdaSeedValueNode,
@@ -316,6 +317,36 @@ test.each<[string, () => { invalidNode: Node; node: Node }]>([
             const discriminator = sizeDiscriminatorNode('1 || evil()' as unknown as number);
             return withAccount(accountNode({ discriminators: [discriminator], name: 'counter' }), discriminator);
         },
+    ],
+    ['a negative account size', () => withAccount(accountNode({ name: 'counter', size: -1 }))],
+    ['negative amount decimals', () => withType(amountTypeNode(numberTypeNode('u64'), -2))],
+    [
+        'a negative fixed count',
+        () => {
+            const count = fixedCountNode(-1);
+            return withType(arrayTypeNode(numberTypeNode('u8'), count), count);
+        },
+    ],
+    ['a negative fixed size', () => withType(fixedSizeTypeNode(stringTypeNode('utf8'), -1))],
+    [
+        'a negative size discriminator',
+        () => {
+            const discriminator = sizeDiscriminatorNode(-1);
+            return withAccount(accountNode({ discriminators: [discriminator], name: 'counter' }), discriminator);
+        },
+    ],
+    [
+        'a byte delta header flag',
+        () => {
+            const invalidNode = instructionByteDeltaNode(numberValueNode(1), {
+                withHeader: 'false' as unknown as boolean,
+            });
+            return withInstruction(instructionNode({ byteDeltas: [invalidNode], name: 'initialize' }), invalidNode);
+        },
+    ],
+    [
+        'an option fixed flag',
+        () => withType(optionTypeNode(numberTypeNode('u8'), { fixed: 'false' as unknown as boolean })),
     ],
     ['a string encoding', () => withType(stringTypeNode('utf8 } from "evil"; //' as 'utf8'))],
     [

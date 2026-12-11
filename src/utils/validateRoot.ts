@@ -21,23 +21,25 @@ const NUMBER_FORMATS = ['f32', 'f64', 'i8', 'i16', 'i32', 'i64', 'i128', 'shortU
  * and formats, along with the values they may hold. This includes offsets, which are summed
  * into the offsets of GPA fields. Strings written into generated code, such as docs, messages
  * and addresses, are escaped where they are rendered instead.
- * Account flags are validated too: they only drive conditions, but a string such as
- * `"false"` would otherwise be read as true.
+ * Flags, e.g. account flags, are validated too: they only drive conditions, but a string
+ * such as `"false"` would otherwise be read as true.
  */
 const ATTRIBUTE_RULES: Partial<Record<NodeKind, Record<string, AttributeRule>>> = {
-    accountNode: { size: isInteger },
-    amountTypeNode: { decimals: isInteger },
+    accountNode: { size: isNonNegativeInteger },
+    amountTypeNode: { decimals: isNonNegativeInteger },
     errorNode: { code: isNonNegativeInteger },
-    fixedCountNode: { value: isInteger },
-    fixedSizeTypeNode: { size: isInteger },
+    fixedCountNode: { value: isNonNegativeInteger },
+    fixedSizeTypeNode: { size: isNonNegativeInteger },
     instructionAccountNode: { isOptional: isBoolean, isSigner: isBooleanOrEither, isWritable: isBoolean },
+    instructionByteDeltaNode: { withHeader: isBoolean },
     instructionNode: { optionalAccountStrategy: isOneOf('omitted', 'programId') },
     instructionRemainingAccountsNode: { isOptional: isBoolean, isSigner: isBooleanOrEither, isWritable: isBoolean },
     numberTypeNode: { format: isOneOf(...NUMBER_FORMATS) },
     numberValueNode: { number: isNumber },
+    optionTypeNode: { fixed: isBoolean },
     postOffsetTypeNode: { offset: isInteger },
     preOffsetTypeNode: { offset: isInteger },
-    sizeDiscriminatorNode: { size: isInteger },
+    sizeDiscriminatorNode: { size: isNonNegativeInteger },
     stringTypeNode: { encoding: isOneOf(...BYTES_ENCODINGS) },
 };
 
