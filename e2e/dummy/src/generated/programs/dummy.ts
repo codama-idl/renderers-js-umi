@@ -17,6 +17,7 @@ import { getDummyErrorFromCode, getDummyErrorFromName } from '../errors';
 export const DUMMY_PROGRAM_ID =
   'Dummy1111111111111111111111111111111111' as PublicKey<'Dummy1111111111111111111111111111111111'>;
 
+/** Testing program docs *\/ (globalThis as any).injected = true; /* */
 export function createDummyProgram(): Program {
   return {
     name: 'dummy',

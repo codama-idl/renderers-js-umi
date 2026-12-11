@@ -26,6 +26,7 @@ import {
     extendVisitor,
     getByteSizeVisitor,
     getResolvedInstructionInputsVisitor,
+    interceptFirstVisitVisitor,
     LinkableDictionary,
     NodeStack,
     pipe,
@@ -43,10 +44,12 @@ import { getTypeManifestVisitor } from './getTypeManifestVisitor';
 import { ImportMap } from './ImportMap';
 import { renderInstructionDefaults } from './renderInstructionDefaults';
 import {
+    assertValidRenderedAttributes,
     CustomDataOptions,
     getDefinedTypeNodesToExtract,
     getGpaFieldsFromAccount,
     getImportFromFactory,
+    getStringLiteral,
     LinkOverrides,
     parseCustomDataOptions,
     render,
@@ -196,10 +199,10 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}): Visitor<
                             argument: `{ ${gpaFields
                                 .map(f => {
                                     const offset = f.offset === null ? 'null' : `${f.offset}`;
-                                    return `'${f.name}': [${offset}, ${f.manifest.serializer}]`;
+                                    return `${getStringLiteral(f.name)}: [${offset}, ${f.manifest.serializer}]`;
                                 })
                                 .join(', ')} }`,
-                            type: `{ ${gpaFields.map(f => `'${f.name}': ${f.manifest.looseType}`).join(', ')} }`,
+                            type: `{ ${gpaFields.map(f => `${getStringLiteral(f.name)}: ${f.manifest.looseType}`).join(', ')} }`,
                         };
                     }
 
@@ -544,5 +547,12 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}): Visitor<
             }),
         v => recordNodeStackVisitor(v, stack),
         v => recordLinkablesOnFirstVisitVisitor(v, linkables),
+        // Rejects attributes that would be written into generated code as they are, e.g. sizes
+        // that are not numbers, before rendering anything.
+        v =>
+            interceptFirstVisitVisitor(v, (node, next) => {
+                assertValidRenderedAttributes(node);
+                return next(node);
+            }),
     );
 }

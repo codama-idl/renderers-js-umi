@@ -26,7 +26,7 @@
     export type {{ instruction.name | pascalCase + 'InstructionArgs' }} = PickPartial<
       {{ argType }}, 
       {% for key in argsWithDefaults %}
-        "{{ key }}"{% if not loop.last %} | {% endif %}
+        "{{ key | camelCase }}"{% if not loop.last %} | {% endif %}
       {% endfor %}
     >;
   {% else %}
