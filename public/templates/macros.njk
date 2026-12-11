@@ -1,14 +1,6 @@
-{# Write a docblock from an array of strings. #}
+{# Write a docblock from an array of strings, escaping comment terminators. #}
 {% macro docblock(docs) %}
-{%- if docs.length === 1 -%}
-/** {{ docs[0] }} */
-{%- elif docs.length > 1 -%}
-/**
-{% for doc in docs %}
- * {{ doc }}
-{% endfor %}
- */
-{% endif %}
+{{- docs | jsDocblock | trim -}}
 {% endmacro %}
 
 {# Export a type or an enum. #}

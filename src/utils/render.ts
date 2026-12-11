@@ -4,11 +4,40 @@ import { fileURLToPath } from 'node:url';
 import { camelCase, kebabCase, pascalCase, snakeCase, titleCase } from '@codama/nodes';
 import nunjucks, { ConfigureOptions as NunJucksOptions } from 'nunjucks';
 
-export function jsDocblock(docs: string[]): string {
-    if (docs.length <= 0) return '';
-    if (docs.length === 1) return `/** ${docs[0]} */\n`;
-    const lines = docs.map(doc => ` * ${doc}`);
-    return `/**\n${lines.join('\n')}\n */\n`;
+/** Renders the given documentation as a docblock, or as an empty string if there is none. */
+export function jsDocblock(docs: string[] | string | undefined): string {
+    const lines = getDocsLines(docs);
+    if (lines.length <= 0) return '';
+    if (lines.length === 1) return `/** ${lines[0]} */\n`;
+    return `/**\n${lines.map(line => ` * ${line}`).join('\n')}\n */\n`;
+}
+
+/**
+ * The lines of the given documentation, splitting items on line breaks. Comment
+ * terminators are escaped, e.g. `src/**\/*.ts`, so that lines cannot end the docblock.
+ */
+export function getDocsLines(docs: string[] | string | undefined): string[] {
+    if (docs === undefined) return [];
+    const items = typeof docs === 'string' ? [docs] : docs;
+    return items.flatMap(item =>
+        item
+            .replace(/\r?\n$/, '')
+            .split(/\r?\n/)
+            .map(line => line.replace(/\*\//g, '*\\/')),
+    );
+}
+
+/**
+ * Renders a string as a TypeScript string literal, escaping quotes, backslashes and line
+ * breaks, so that values from the IDL, e.g. addresses, cannot end the literal.
+ *
+ * @example
+ * ```ts
+ * getStringLiteral("It's"); // "It's"
+ * ```
+ */
+export function getStringLiteral(value: string): string {
+    return JSON.stringify(value);
 }
 
 export const render = (template: string, context?: object, options?: NunJucksOptions): string => {
@@ -22,5 +51,6 @@ export const render = (template: string, context?: object, options?: NunJucksOpt
     env.addFilter('kebabCase', kebabCase);
     env.addFilter('titleCase', titleCase);
     env.addFilter('jsDocblock', jsDocblock);
+    env.addFilter('stringLiteral', getStringLiteral);
     return env.render(template, context);
 };

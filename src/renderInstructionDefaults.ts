@@ -5,7 +5,7 @@ import { ResolvedInstructionInput, visit } from '@codama/visitors-core';
 import { ContextMap } from './ContextMap';
 import { getTypeManifestVisitor } from './getTypeManifestVisitor';
 import { ImportMap } from './ImportMap';
-import { GetImportFromFunction } from './utils';
+import { GetImportFromFunction, getStringLiteral } from './utils';
 
 export function renderInstructionDefaults(
     input: ResolvedInstructionInput,
@@ -81,7 +81,7 @@ export function renderInstructionDefaults(
             // Inlined PDA value.
             if (isNode(defaultValue.pda, 'pdaNode')) {
                 const pdaProgram = defaultValue.pda.programId
-                    ? `context.programs.getPublicKey('${defaultValue.pda.programId}', '${defaultValue.pda.programId}')`
+                    ? `context.programs.getPublicKey(${getStringLiteral(defaultValue.pda.programId)}, ${getStringLiteral(defaultValue.pda.programId)})`
                     : 'programId';
                 const pdaSeeds = (defaultValue.pda.seeds ?? []).flatMap((seed): string[] => {
                     if (isNode(seed, 'constantPdaSeedNode') && isNode(seed.value, 'programIdValueNode')) {
@@ -135,15 +135,15 @@ export function renderInstructionDefaults(
             const pdaSeeds = (defaultValue.seeds ?? []).map((seed): string => {
                 if (isNode(seed.value, 'accountValueNode')) {
                     imports.add('shared', 'expectPublicKey');
-                    return `${seed.name}: expectPublicKey(resolvedAccounts.${camelCase(seed.value.name)}.value)`;
+                    return `${camelCase(seed.name)}: expectPublicKey(resolvedAccounts.${camelCase(seed.value.name)}.value)`;
                 }
                 if (isNode(seed.value, 'argumentValueNode')) {
                     imports.add('shared', 'expectSome');
-                    return `${seed.name}: expectSome(${argObject}.${camelCase(seed.value.name)})`;
+                    return `${camelCase(seed.name)}: expectSome(${argObject}.${camelCase(seed.value.name)})`;
                 }
                 const valueManifest = visit(seed.value, typeManifestVisitor);
                 imports.mergeWith(valueManifest.valueImports);
-                return `${seed.name}: ${valueManifest.value}`;
+                return `${camelCase(seed.name)}: ${valueManifest.value}`;
             });
             if (pdaSeeds.length > 0) {
                 pdaArgs.push(`{ ${pdaSeeds.join(', ')} }`);
@@ -152,11 +152,11 @@ export function renderInstructionDefaults(
         case 'publicKeyValueNode':
             if (!defaultValue.identifier) {
                 imports.add('umi', 'publicKey');
-                return render(`publicKey('${defaultValue.publicKey}')`);
+                return render(`publicKey(${getStringLiteral(defaultValue.publicKey)})`);
             }
             interfaces.add('programs');
             return render(
-                `context.programs.getPublicKey('${defaultValue.identifier}', '${defaultValue.publicKey}')`,
+                `context.programs.getPublicKey(${getStringLiteral(defaultValue.identifier)}, ${getStringLiteral(defaultValue.publicKey)})`,
                 false,
             );
         case 'programLinkNode':

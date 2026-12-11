@@ -34,7 +34,7 @@ export function {{ instruction.name | camelCase }}(
   {% endif %}
 ): TransactionBuilder {
   // Program ID.
-  const programId = context.programs.getPublicKey('{{ program.name | camelCase }}', '{{ program.publicKey }}');
+  const programId = context.programs.getPublicKey('{{ program.name | camelCase }}', {{ program.publicKey | stringLiteral }});
 
   // Accounts.
   const resolvedAccounts = {
@@ -75,7 +75,7 @@ export function {{ instruction.name | camelCase }}(
   {% if byteDelta.value.kind === 'numberValueNode' %}
     const bytesCreatedOnChain = {{ byteDelta.value.number }}{% if byteDelta.withHeader %} + ACCOUNT_HEADER_SIZE{% endif %};
   {% elif byteDelta.value.kind === 'argumentValueNode' %}
-    const bytesCreatedOnChain = Number({{ argsObj }}.{{ byteDelta.value.name }}){% if byteDelta.withHeader %} + ACCOUNT_HEADER_SIZE{% endif %};
+    const bytesCreatedOnChain = Number({{ argsObj }}.{{ byteDelta.value.name | camelCase }}){% if byteDelta.withHeader %} + ACCOUNT_HEADER_SIZE{% endif %};
   {% elif byteDelta.value.kind === 'accountLinkNode' %}
     const bytesCreatedOnChain = get{{ byteDelta.value.name | pascalCase }}Size(){% if byteDelta.withHeader %} + ACCOUNT_HEADER_SIZE{% endif %};
   {% elif byteDelta.value.kind === 'resolverValueNode' %}

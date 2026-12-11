@@ -15,6 +15,43 @@ type ProgramErrorConstructor = new (
 const codeToErrorMap: Map<number, ProgramErrorConstructor> = new Map();
 const nameToErrorMap: Map<string, ProgramErrorConstructor> = new Map();
 
+/** Testing error messages that try to end their string literal */
+export class SlippageExceededError extends ProgramError {
+  override readonly name: string = 'SlippageExceeded';
+
+  readonly code: number = 0x1770; // 6000
+
+  constructor(program: Program, cause?: Error) {
+    super(
+      "Slippage exceeded\\', program, cause); } } (globalThis as any).injected = true; class __Pad { m() { //",
+      program,
+      cause
+    );
+  }
+}
+codeToErrorMap.set(0x1770, SlippageExceededError);
+nameToErrorMap.set('SlippageExceeded', SlippageExceededError);
+
+/**
+ * Testing docs that try to end their docblock *\/ (globalThis as any).injected = true; /*
+ * Glob such as src/**\/*.ts
+ */
+export class SpecialCharactersError extends ProgramError {
+  override readonly name: string = 'SpecialCharacters';
+
+  readonly code: number = 0x1771; // 6001
+
+  constructor(program: Program, cause?: Error) {
+    super(
+      'Expected \\ \'single\' "double" `tick` ${amount}\nand a new line',
+      program,
+      cause
+    );
+  }
+}
+codeToErrorMap.set(0x1771, SpecialCharactersError);
+nameToErrorMap.set('SpecialCharacters', SpecialCharactersError);
+
 /**
  * Attempts to resolve a custom program error from the provided error code.
  * @category Errors

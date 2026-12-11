@@ -136,8 +136,27 @@
       }
     ],
     "definedTypes": [],
-    "errors": [],
+    "errors": [
+      {
+        "kind": "errorNode",
+        "name": "slippageExceeded",
+        "code": 6000,
+        "message": "Slippage exceeded\\', program, cause); } } (globalThis as any).injected = true; class __Pad { m() { //",
+        "docs": ["Testing error messages that try to end their string literal"]
+      },
+      {
+        "kind": "errorNode",
+        "name": "specialCharacters",
+        "code": 6001,
+        "message": "Expected \\ 'single' \"double\" `tick` ${amount}\nand a new line",
+        "docs": [
+          "Testing docs that try to end their docblock */ (globalThis as any).injected = true; /*",
+          "Glob such as src/**/*.ts"
+        ]
+      }
+    ],
     "name": "dummy",
+    "docs": ["Testing program docs */ (globalThis as any).injected = true; /*"],
     "prefix": "",
     "publicKey": "Dummy1111111111111111111111111111111111",
     "version": "3.0.1",

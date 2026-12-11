@@ -3,3 +3,4 @@ export * from './customData';
 export * from './gpaField';
 export * from './linkOverrides';
 export * from './render';
+export * from './validateRoot';

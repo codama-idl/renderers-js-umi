@@ -30,7 +30,13 @@ import {
 } from '@codama/visitors-core';
 
 import { ImportMap } from './ImportMap';
-import { getBytesFromBytesValueNode, GetImportFromFunction, jsDocblock, ParsedCustomDataOptions } from './utils';
+import {
+    getBytesFromBytesValueNode,
+    GetImportFromFunction,
+    getStringLiteral,
+    jsDocblock,
+    ParsedCustomDataOptions,
+} from './utils';
 
 export type TypeManifest = {
     isEnum: boolean;
@@ -119,7 +125,7 @@ export function getTypeManifestVisitor(input: {
                         );
                     }
                     const { unit, decimals } = amountType;
-                    const idAndDecimals = `'${unit ?? 'Unknown'}', ${decimals}`;
+                    const idAndDecimals = `${getStringLiteral(unit ?? 'Unknown')}, ${decimals}`;
                     const isSolAmount = unit === 'SOL' && decimals === 9;
                     const amountTypeString = isSolAmount ? 'SolAmount' : `Amount<${idAndDecimals}>`;
                     const amountImport = isSolAmount ? 'SolAmount' : 'Amount';
@@ -610,7 +616,7 @@ export function getTypeManifestVisitor(input: {
                 visitPublicKeyValue(node) {
                     return {
                         ...typeManifest(),
-                        value: `publicKey("${node.publicKey}")`,
+                        value: `publicKey(${getStringLiteral(node.publicKey)})`,
                         valueImports: new ImportMap().add('umi', 'publicKey'),
                     };
                 },
@@ -759,7 +765,7 @@ export function getTypeManifestVisitor(input: {
                     const structValue = visit(node.value, self);
                     return {
                         ...structValue,
-                        value: `${node.name}: ${structValue.value}`,
+                        value: `${camelCase(node.name)}: ${structValue.value}`,
                     };
                 },
 

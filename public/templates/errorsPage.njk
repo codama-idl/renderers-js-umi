@@ -16,7 +16,7 @@ export class {{ error.name | pascalCase }}Error extends ProgramError {
   readonly code: number = 0x{{ error.code.toString(16) }}; // {{ error.code }}
   
   constructor(program: Program, cause?: Error) {
-    super('{{ error.message.replaceAll("'", "\\'") }}', program, cause);
+    super({{ error.message | stringLiteral }}, program, cause);
   }
 }
 codeToErrorMap.set(0x{{ error.code.toString(16) }}, {{ error.name | pascalCase }}Error);
